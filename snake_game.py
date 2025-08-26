@@ -4,27 +4,22 @@ import pygame
 import time
 import random
 
-# Initialize Pygame
 pygame.init()
 
-# Set up display
 width, height = 800, 600
 display = pygame.display.set_mode((width, height))
 pygame.display.set_caption('Snake Game')
 
-# Colors
 black = (0, 0, 0)
 green = (0, 255, 0)
 red = (213, 50, 80)
+white = (255, 255, 255)  # Add this line to define the white color
 
-# Snake settings
 snake_block = 10
 snake_speed = 15
 
-# Clock to control the speed
 clock = pygame.time.Clock()
 
-# Fonts
 font_style = pygame.font.SysFont(None, 35)
 score_font = pygame.font.SysFont(None, 35)
 
@@ -35,6 +30,10 @@ def our_snake(snake_block, snake_list):
 def message(msg, color):
     mesg = font_style.render(msg, True, color)
     display.blit(mesg, [width / 6, height / 3])
+
+def show_score(score):
+    value = score_font.render("Score: " + str(score), True, red)
+    display.blit(value, [0, 0])
 
 def generate_food():
     foodx = round(random.randrange(0, width - snake_block) / 10.0) * 10.0
@@ -53,8 +52,15 @@ def gameLoop():
 
     snake_List = []
     Length_of_snake = 1
+    score = 0
 
     foodx, foody = generate_food()
+    snake_speed = 15
+
+    obstacles = [
+        (100, 100), (200, 200),
+        (300, 300), (400, 400)
+    ]
 
     while not game_over:
 
@@ -96,10 +102,11 @@ def gameLoop():
         pygame.draw.rect(display, green, [x1, y1, snake_block, snake_block])
         pygame.display.update()
 
-        # Check if snake has eaten the food
         if x1 == foodx and y1 == foody:
             foodx, foody = generate_food()
             Length_of_snake += 1
+            score += 10
+            snake_speed += 1
 
         snake_Head = []
         snake_Head.append(x1)
@@ -109,14 +116,20 @@ def gameLoop():
         if len(snake_List) > Length_of_snake:
             del snake_List[0]
 
-        for x in snake_List[:-1]:
-            if x == snake_Head:
+        for obstacle in obstacles:
+            if [x1, y1] == list(obstacle):
                 game_close = True
 
         our_snake(snake_block, snake_list=snake_List)
         pygame.draw.rect(display, red, [foodx, foody, snake_block, snake_block])
-        pygame.display.update()
 
+        # Draw obstacles
+        for obstacle in obstacles:
+            pygame.draw.rect(display, white, [obstacle[0], obstacle[1], snake_block, snake_block])
+
+        show_score(score)
+
+        pygame.display.update()
         clock.tick(snake_speed)
 
     pygame.quit()
